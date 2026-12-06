@@ -2,6 +2,8 @@
 
 A unique, professional, and animated personal portfolio website built for **Jagadeesh Veeranki**, pursuing Master of Computer Applications (MCA) and specializing in Java Full Stack Web Development. 
 
+🌐 **Live Demo:** [https://jagadeeshveeranki36.github.io/Portfolio/](https://jagadeeshveeranki36.github.io/Portfolio/)
+
 Designed with modern typography, glassmorphism cards, fluid animated transitions, and interactive features including a mouse-reactive particle background and celebration confetti.
 
 ---
