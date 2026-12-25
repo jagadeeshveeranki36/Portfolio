@@ -1,49 +1,54 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='logo-grad-primary' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3ClinearGradient id='logo-grad-accent' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='44' stroke='url(%23logo-grad-primary)' stroke-width='4' stroke-dasharray='4 8'/%3E%3Cpath d='M 28 25 L 44 25 L 44 65 C 44 74 37 80 28 80 C 19 80 14 74 14 68 L 26 68 C 26 70 27 71 28 71 C 30 71 32 69 32 65 L 32 37 L 28 37 Z' fill='url(%23logo-grad-accent)'/%3E%3Cpath d='M 52 25 L 64 25 L 78 68 L 92 25 L 100 25 L 82 80 L 74 80 Z' fill='url(%23logo-grad-primary)'/%3E%3Ccircle cx='44' cy='37' r='5' fill='%23ffffff'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="/Portfolio/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
+
     <!-- Primary Meta Tags -->
     <title>Jagadeesh Veeranki | Java Full Stack Developer Portfolio</title>
     <meta name="title" content="Jagadeesh Veeranki | Java Full Stack Developer Portfolio" />
     <meta name="description" content="Portfolio of Jagadeesh Veeranki, pursuing MCA, specializing in Java Full Stack Development, Spring Boot, React, RESTful APIs, microservices, and database architecture." />
-    
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    
+
+    <!-- Google Fonts: Space Grotesk (architectural display), Inter (interface), JetBrains Mono (technical meta) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Jagadeesh Veeranki | Java Full Stack Developer" />
     <meta property="og:description" content="Pursuing MCA, Java Full Stack Developer specializing in Spring Boot, React, and enterprise web solutions." />
-    
-    <!-- Dark Mode Initial Handler to prevent theme flash -->
+
+    <!-- Initial Theme Handler (prevents flash of wrong theme) -->
     <script>
-      (function() {
-        const savedTheme = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {
           document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
         }
       })();
     </script>
-    <script type="module" crossorigin src="/Portfolio/assets/index-CytiiGC5.js"></script>
+    <script type="module" crossorigin src="/Portfolio/assets/index-BjawlESj.js"></script>
     <link rel="modulepreload" crossorigin href="/Portfolio/assets/rolldown-runtime-CNC7AqOf.js">
-    <link rel="modulepreload" crossorigin href="/Portfolio/assets/framer-motion-vendor-mr0_HBkr.js">
-    <link rel="modulepreload" crossorigin href="/Portfolio/assets/vendor-BDmbT3h_.js">
-    <link rel="modulepreload" crossorigin href="/Portfolio/assets/gsap-vendor-Bi_c5vh2.js">
-    <link rel="modulepreload" crossorigin href="/Portfolio/assets/three-vendor-zScskNkk.js">
-    <link rel="stylesheet" crossorigin href="/Portfolio/assets/index-B4ihHqHA.css">
+    <link rel="modulepreload" crossorigin href="/Portfolio/assets/framer-motion-vendor-CnLTvbXs.js">
+    <link rel="modulepreload" crossorigin href="/Portfolio/assets/vendor-BWJXAo7K.js">
+    <link rel="modulepreload" crossorigin href="/Portfolio/assets/gsap-vendor-CeVe67tZ.js">
+    <link rel="modulepreload" crossorigin href="/Portfolio/assets/icons-vendor-CHjs8c1H.js">
+    <link rel="modulepreload" crossorigin href="/Portfolio/assets/three-vendor-BYbcLPpB.js">
+    <link rel="stylesheet" crossorigin href="/Portfolio/assets/index-BSdqFqKE.css">
   </head>
-  <body class="bg-lightbg-base text-slate-800 dark:bg-darkbg-base dark:text-slate-200 font-sans transition-colors duration-300 relative selection:bg-primary-500 selection:text-white overflow-x-hidden">
-    <!-- Background noise overlay -->
-    <div class="fixed inset-0 bg-noise pointer-events-none z-50"></div>
-    
+  <body>
     <div id="root"></div>
   </body>
 </html>
