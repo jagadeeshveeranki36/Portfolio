@@ -1,129 +1,168 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Reveal3D from '../components/Reveal3D';
+import Tilt3DCard from '../components/Tilt3DCard';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const educationData = [
   {
+    index: '01',
     degree: 'Master of Computer Applications (MCA)',
     institution: 'Varaprasad Reddy Institute of Technology, Kantepudi',
     affiliation: 'Jawaharlal Nehru Technological University Kakinada (JNTUK)',
     duration: '2024 - 2026',
     grade: 'Pursuing',
-    details: 'Focusing on advanced computer application paradigms, database systems, architecture, design patterns, computer networks, and full-stack development methodologies.',
-    current: true
+    details:
+      'Focusing on advanced computer application paradigms, database systems, architecture, design patterns, computer networks, and full-stack development methodologies.',
+    current: true,
   },
   {
+    index: '02',
     degree: 'Bachelor of Science (B.Sc.)',
     institution: 'Sir C.R. Reddy College (Autonomous), Eluru',
     affiliation: 'Adikavi Nannaya University',
     duration: '2021 - 2024',
     grade: 'CGPA 9.2',
-    details: 'Concentrated in Computer Science, Mathematics, and Physics. Graduated with honors, establishing core logic structures and algorithms.',
-    current: false
+    details:
+      'Concentrated in Computer Science, Mathematics, and Physics. Graduated with honors, establishing core logic structures and algorithms.',
+    current: false,
   },
   {
+    index: '03',
     degree: 'Intermediate Education (MPC)',
     institution: 'NRI Junior College, Eluru',
     affiliation: 'Board of Intermediate Education, AP',
     duration: '2019 - 2021',
     grade: 'CGPA 8.2',
-    details: 'Completed foundational coursework in Mathematics, Physics, and Chemistry (MPC) to establish strong mathematical capabilities.',
-    current: false
+    details:
+      'Completed foundational coursework in Mathematics, Physics, and Chemistry (MPC) to establish strong mathematical capabilities.',
+    current: false,
   },
   {
+    index: '04',
     degree: 'Secondary School Certificate (SSC)',
     institution: 'Sri Vidyanilayam High School, Vidyanagar',
     affiliation: 'Board of Secondary Education, AP',
     duration: '2018 - 2019',
     grade: 'CGPA 8.8',
-    details: 'Completed general education with high distinction in Mathematics and Science disciplines.',
-    current: false
-  }
+    details:
+      'Completed general education with high distinction in Mathematics and Science disciplines.',
+    current: false,
+  },
 ];
 
 export default function Education() {
-  const containerRef = useRef(null);
+  const sectionRef = useRef(null);
+  const progressBarRef = useRef(null);
 
-  // Track vertical scroll position progress of the education section container
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start center', 'end center']
-  });
+  useEffect(() => {
+    const section = sectionRef.current;
+    const bar = progressBarRef.current;
+    if (!section || !bar) return;
 
-  const scrollLineScale = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 25,
-    restDelta: 0.001
-  });
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      gsap.set(bar, { scaleX: 1 });
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        bar,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 70%',
+            end: 'bottom 65%',
+            scrub: 0.4,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section 
-      ref={containerRef}
-      id="education" 
-      className="py-32 relative overflow-hidden px-6 md:px-12 bg-transparent border-t border-zinc-200/40 dark:border-zinc-850"
+    <section
+      ref={sectionRef}
+      id="education"
+      className="py-16 sm:py-20 md:py-28 border-t border-line relative"
     >
-      <div className="max-w-5xl mx-auto relative z-10 pl-6 md:pl-10">
-        
-        {/* Scroll-scrubbed vertical timeline path line */}
-        <div className="absolute left-0 top-[220px] bottom-0 w-[1.5px] bg-zinc-200 dark:bg-zinc-800">
-          <motion.div 
-            className="w-full bg-primary-505 dark:bg-primary-400 origin-top h-full"
-            style={{ scaleY: scrollLineScale }}
+      <div className="section-wrap">
+        <div className="section-heading relative">
+          <div>
+            <span className="section-kicker">05 · Background</span>
+            <h2 className="section-title">Education</h2>
+          </div>
+
+          {/* Horizontal GSAP ScrollTrigger scrubbed progress rule */}
+          <div
+            ref={progressBarRef}
+            aria-hidden="true"
+            className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-accent origin-left"
           />
         </div>
 
-        {/* Section Heading - Swiss Minimal Brandbook */}
-        <div className="w-full flex items-baseline justify-between mb-20 border-b border-zinc-200/40 dark:border-zinc-850 pb-4">
-          <h2 className="font-display font-bold uppercase tracking-tight text-3xl text-zinc-900 dark:text-white">
-            Education
-          </h2>
-        </div>
+        {/* 2x2 Interactive 3D Academic Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {educationData.map((item, idx) => (
+            <Reveal3D key={item.degree} delay={idx * 0.06} className="h-full">
+              <Tilt3DCard maxTilt={6} glareOpacity={0.14} scale={1.015}>
+                <article className="card-3d p-5 sm:p-6 md:p-7 h-full flex flex-col justify-between gap-5 preserve-3d">
+                  <div className="space-y-3">
+                    <div
+                      style={{ transform: 'translateZ(20px)' }}
+                      className="flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <span className="font-mono text-xs font-medium text-accent tabular-nums">
+                        {item.index} · {item.duration}
+                      </span>
+                      <span
+                        className={`font-mono text-xs font-medium px-2.5 py-1 rounded-tag border tabular-nums ${
+                          item.current
+                            ? 'bg-accent-soft text-accent border-accent/25'
+                            : 'bg-raised text-ink-secondary border-line'
+                        }`}
+                      >
+                        {item.grade}
+                      </span>
+                    </div>
 
-        {/* Split Timeline List */}
-        <div className="space-y-16">
-          {educationData.map((item, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-100px' }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start border-b border-zinc-205/30 dark:border-zinc-850 pb-12 last:border-0 last:pb-0 relative"
-            >
-              {/* Left Column: Duration & Institution (cols 4) */}
-              <div className="md:col-span-4 flex flex-col gap-1.5 select-none">
-                <span className="font-mono text-xs font-bold text-primary-505 dark:text-primary-300">
-                  {item.duration}
-                </span>
-                <span className="text-base font-bold text-zinc-900 dark:text-white leading-tight">
-                  {item.institution}
-                </span>
-                <span className="font-mono text-[9px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-bold">
-                  {item.affiliation.split(' (')[0]}
-                </span>
-              </div>
+                    <h3
+                      style={{ transform: 'translateZ(18px)' }}
+                      className="font-display text-xl font-bold text-ink leading-snug"
+                    >
+                      {item.degree}
+                    </h3>
 
-              {/* Right Column: Degree & GPA & Description (cols 8) */}
-              <div className="md:col-span-8 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-                  <h3 className="font-display font-bold text-xl text-zinc-905 dark:text-white leading-snug">
-                    {item.degree}
-                  </h3>
-                  <span className={`inline-flex items-center self-start sm:self-auto gap-1 text-[9.5px] font-mono font-bold px-2.5 py-0.5 rounded-full border border-current/15 ${
-                    item.current
-                      ? 'bg-primary-505/10 text-primary-605 dark:text-primary-300'
-                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-400'
-                  }`}>
-                    {item.grade}
-                  </span>
-                </div>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed font-sans">
-                  {item.details}
-                </p>
-              </div>
-            </motion.div>
+                    <p
+                      style={{ transform: 'translateZ(12px)' }}
+                      className="text-sm text-ink-secondary leading-relaxed"
+                    >
+                      {item.details}
+                    </p>
+                  </div>
+
+                  <div
+                    style={{ transform: 'translateZ(14px)' }}
+                    className="pt-4 border-t border-line space-y-0.5"
+                  >
+                    <p className="text-sm font-semibold text-ink leading-snug">
+                      {item.institution}
+                    </p>
+                    <p className="text-xs text-ink-muted">{item.affiliation}</p>
+                  </div>
+                </article>
+              </Tilt3DCard>
+            </Reveal3D>
           ))}
         </div>
-
       </div>
     </section>
   );

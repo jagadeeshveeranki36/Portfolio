@@ -1,61 +1,34 @@
 import React from 'react';
 
-export default function Logo({ className = "w-8 h-8", ...props }) {
+export default function Logo({ className = 'w-9 h-9' }) {
   return (
-    <svg 
-      viewBox="0 0 100 100" 
-      fill="none" 
-      xmlns="http://www.w3.org/2000/svg" 
-      className={`${className} filter drop-shadow-[0_2px_8px_rgba(14,165,233,0.3)] transition-transform duration-300`}
-      {...props}
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
     >
-      {/* Definitions for Gradients */}
-      <defs>
-        <linearGradient id="logo-grad-primary" x1="0%" y1="0%" x2="100%" x2="100%">
-          <stop offset="0%" stopColor="#38bdf8" /> {/* Ice Blue Light */}
-          <stop offset="100%" stopColor="#0ea5e9" /> {/* Ice Blue Dark */}
-        </linearGradient>
-        <linearGradient id="logo-grad-accent" x1="0%" y1="100%" x2="100%" x2="0%">
-          <stop offset="0%" stopColor="#8b5cf6" /> {/* Indigo / Violet */}
-          <stop offset="100%" stopColor="#ec4899" /> {/* Pink / Fuchsia */}
-        </linearGradient>
-      </defs>
-
-      {/* Futuristic Geometric 'J' & 'V' overlap */}
-      
-      {/* Outer Glow Backplate Ring */}
-      <circle 
-        cx="50" 
-        cy="50" 
-        r="44" 
-        stroke="url(#logo-grad-primary)" 
-        strokeWidth="1.5" 
-        strokeDasharray="4 8" 
-        className="animate-[spin_40s_linear_infinite] origin-center opacity-60"
-      />
-
-      {/* Inner geometric shapes */}
-      {/* 'J' Branch */}
+      {/* Machined chamfered carbon seal */}
+      <path d="M16 4H48L60 16V48L48 60H16L4 48V16L16 4Z" fill="#0C1411" />
       <path
-        d="M 28 25 L 44 25 L 44 65 C 44 74 37 80 28 80 C 19 80 14 74 14 68 L 26 68 C 26 70 27 71 28 71 C 30 71 32 69 32 65 L 32 37 L 28 37 Z"
-        fill="url(#logo-grad-accent)"
-        opacity="0.85"
+        d="M17.2 6H46.8L58 17.2V46.8L46.8 58H17.2L6 46.8V17.2L17.2 6Z"
+        stroke="var(--accent)"
+        strokeOpacity="0.6"
+        strokeWidth="1.5"
       />
-
-      {/* 'V' Branch */}
+      {/* Architectural 'J' */}
       <path
-        d="M 52 25 L 64 25 L 78 68 L 92 25 L 100 25 L 82 80 L 74 80 Z"
-        fill="url(#logo-grad-primary)"
+        d="M23 19H28.5V37.2C28.5 42.3 25.1 45.5 19.9 45.5C16.2 45.5 13.7 43.8 12.6 41L17.2 38.9C17.7 40.2 18.6 40.9 19.9 40.9C21.8 40.9 23 39.7 23 37.1V19Z"
+        fill="#EDF2F0"
       />
-      
-      {/* Center connection node */}
-      <circle 
-        cx="44" 
-        cy="37" 
-        r="5" 
-        fill="#ffffff" 
-        className="shadow-md"
+      {/* Interlocking precision 'V' */}
+      <path
+        d="M32 19H37.8L43 36.7L48.2 19H53.8L45.6 45H40.1L32 19Z"
+        fill="#34D399"
       />
+      {/* Precision registration mark */}
+      <rect x="46.5" y="10" width="4.5" height="4.5" rx="1" fill="#34D399" />
     </svg>
   );
 }

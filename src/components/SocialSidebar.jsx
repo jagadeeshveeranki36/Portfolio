@@ -1,35 +1,52 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Github, Linkedin, Mail, Phone } from 'lucide-react';
+import { FaGithub, FaLinkedinIn, FaEnvelope, FaPhone } from 'react-icons/fa6';
+
+const socials = [
+  {
+    Icon: FaGithub,
+    href: 'https://github.com/jagadeeshveeranki36',
+    label: 'GitHub Profile',
+    external: true,
+  },
+  {
+    Icon: FaLinkedinIn,
+    href: 'https://www.linkedin.com/in/jagadeesh-veeranki-94a5b2300/',
+    label: 'LinkedIn Profile',
+    external: true,
+  },
+  {
+    Icon: FaEnvelope,
+    href: 'mailto:jagadeeshveeranki30@gmail.com',
+    label: 'Email Address',
+    external: false,
+  },
+  {
+    Icon: FaPhone,
+    href: 'tel:+916302471838',
+    label: 'Phone Number',
+    external: false,
+  },
+];
 
 export default function SocialSidebar() {
-  const socials = [
-    { icon: <Github className="h-4 w-4" />, href: 'https://github.com/jagadeeshveeranki36', label: 'GitHub Profile' },
-    { icon: <Linkedin className="h-4 w-4" />, href: 'https://www.linkedin.com/in/jagadeesh-veeranki-94a5b2300/', label: 'LinkedIn Profile' },
-    { icon: <Mail className="h-4 w-4" />, href: 'mailto:jagadeeshveeranki30@gmail.com', label: 'Email Address' },
-    { icon: <Phone className="h-4 w-4" />, href: 'tel:+916302471838', label: 'Phone Number' }
-  ];
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 120 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 1.5, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed left-6 bottom-0 z-30 hidden lg:flex flex-col items-center gap-5 after:content-[''] after:w-[1.5px] after:h-24 after:bg-slate-350 dark:after:bg-slate-700 after:mt-2"
+    <aside
+      aria-label="Social links"
+      className="fixed left-3 2xl:left-6 bottom-0 z-30 hidden min-[1340px]:flex flex-col items-center gap-2 after:content-[''] after:w-px after:h-20 after:bg-line-strong after:mt-3"
     >
-      {socials.map((social, index) => (
-        <motion.a
-          key={index}
-          href={social.href}
-          target={social.href.startsWith('http') ? '_blank' : undefined}
-          rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-          whileHover={{ y: -3 }}
-          className="magnetic w-9 h-9 rounded-full border border-lightbg-border dark:border-darkbg-border bg-white/40 dark:bg-slate-900/40 backdrop-blur-md flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-primary-500 hover:text-white dark:hover:bg-primary-500 hover:border-primary-500 dark:hover:border-primary-500 shadow-sm transition-all duration-300"
-          aria-label={social.label}
+      {socials.map(({ Icon, href, label, external }) => (
+        <a
+          key={label}
+          href={href}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}
+          aria-label={label}
+          title={label}
+          className="w-9 h-9 rounded-control border border-line-strong bg-surface text-ink-secondary hover:text-accent hover:border-accent/45 hover:-translate-y-0.5 shadow-3d inline-flex items-center justify-center focus-ring transition-[color,border-color,transform] duration-150"
         >
-          {social.icon}
-        </motion.a>
+          <Icon className="w-4 h-4" aria-hidden="true" />
+        </a>
       ))}
-    </motion.div>
+    </aside>
   );
 }

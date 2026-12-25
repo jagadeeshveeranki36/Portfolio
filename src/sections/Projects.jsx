@@ -1,267 +1,352 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, Github, X, Check, Server, Monitor, Layers } from 'lucide-react';
-import MorphingBackground from '../components/MorphingBackground';
-import LiquidButton from '../components/LiquidButton';
+import { ExternalLink, X, Check, ArrowRight } from 'lucide-react';
+import { FaGithub, FaServer, FaDesktop, FaLayerGroup } from 'react-icons/fa6';
+import Reveal3D from '../components/Reveal3D';
+import Tilt3DCard from '../components/Tilt3DCard';
+import TechLogo from '../components/TechLogo';
 
 const projects = [
   {
     id: 1,
+    index: '01',
     title: 'Expense Tracker (Java Full-Stack Web App)',
     tagline: 'Enterprise personal finance management platform built with Spring Boot & React',
-    summary: 'Architected and built a comprehensive full-stack multi-user personal finance platform featuring stateless JWT authentication, multi-currency ledger tracking across 8 currencies, and automated budget analytics.',
+    summary:
+      'Architected and built a comprehensive full-stack multi-user personal finance platform featuring stateless JWT authentication, multi-currency ledger tracking across 8 currencies, and automated budget analytics.',
     tech: ['Java', 'Spring Boot', 'Spring Security', 'Hibernate / JPA', 'MySQL', 'React', 'REST APIs', 'Docker', 'Maven'],
-    architecture: 'Layered Enterprise Architecture with Spring Boot REST Controllers, Service Layer, Spring Data Repositories, and JWT stateless authentication.',
+    architecture:
+      'Layered Enterprise Architecture with Spring Boot REST Controllers, Service Layer, Spring Data Repositories, and JWT stateless authentication.',
     features: [
       'Stateless authentication & role-based access control (RBAC) with Spring Security, BCrypt password hashing, and JWT tokens.',
       'Dynamic React analytics dashboard with animated stat counters, interactive charts (Chart.js), and real-time expense threshold triggers.',
       'Multi-format data export & reporting pipeline: structured Excel spreadsheets and branded PDF statements.',
       'Robust relational schema mapped via Hibernate ORM and Spring Data JPA with transactional consistency.',
       'Complete RESTful API specifications with request validation, global exception handlers, and structured HTTP error responses.',
-      'Containerized with multi-stage Docker builds and automated Maven dependency management.'
+      'Containerized with multi-stage Docker builds and automated Maven dependency management.',
     ],
     demoLink: 'https://jagadeeshveeranki36.github.io/Expense-Tracker/#/landing',
     githubLink: 'https://github.com/jagadeeshveeranki36/Expense-Tracker',
-    icon: <Server className="h-5 w-5 text-primary-505 dark:text-primary-300" />,
-    color: 'from-sky-500/15 dark:from-sky-500/30 to-transparent'
+    Icon: FaServer,
   },
   {
     id: 2,
+    index: '02',
     title: 'Task Manager (Full-Stack & Productivity Engine)',
     tagline: 'A robust task scheduler and workflow management application',
-    summary: 'Engineered a full-featured task and workflow manager combining a reliable background scheduling engine with instant user notifications, priority pipelines, and offline-first state synchronization.',
+    summary:
+      'Engineered a full-featured task and workflow manager combining a reliable background scheduling engine with instant user notifications, priority pipelines, and offline-first state synchronization.',
     tech: ['Java', 'Spring Boot', 'Spring Task Scheduler', 'Hibernate', 'SQLite / MySQL', 'React', 'Tailwind CSS'],
-    architecture: 'Decoupled full-stack architecture utilizing Spring @Scheduled background task daemons, transactional persistence, and a companion responsive web interface.',
+    architecture:
+      'Decoupled full-stack architecture utilizing Spring @Scheduled background task daemons, transactional persistence, and a companion responsive web interface.',
     features: [
       'High-precision background scheduling engine utilizing Spring Task Scheduler with automated job monitoring.',
       'Interactive alert notifications with live countdowns, snooze options, and instant status updates.',
       'Color-coded priority matrix (Low/Medium/High), live status metrics (Total/Pending/Done/Overdue), and multi-criteria filtering.',
       'Optimized relational data models with clean entity relationships, cascade operations, and indexed queries.',
       'Responsive, modern UI built with React and Tailwind CSS featuring instant client-side state caching.',
-      'Full offline-first reliability and isolated local data persistence.'
+      'Full offline-first reliability and isolated local data persistence.',
     ],
     demoLink: 'https://jagadeeshveeranki36.github.io/Task-Manager/',
     githubLink: 'https://github.com/jagadeeshveeranki36/Task-Manager',
-    icon: <Monitor className="h-5 w-5 text-primary-505 dark:text-primary-300" />,
-    color: 'from-emerald-500/15 dark:from-emerald-500/30 to-transparent'
+    Icon: FaDesktop,
   },
   {
     id: 3,
+    index: '03',
     title: 'Portfolio',
     tagline: 'An award-winning caliber interactive portfolio',
-    summary: 'Designed and developed this personal portfolio showcasing advanced motion design principles, a custom WebGL 3D canvas sphere, magnetic elements, and fluid layout storyboards.',
+    summary:
+      'Designed and developed this personal portfolio showcasing advanced motion design principles, a custom WebGL 3D canvas sphere, magnetic elements, and fluid layout storyboards.',
     tech: ['React 19', 'Vite', 'Tailwind CSS', 'Framer Motion', 'GSAP', 'Three.js'],
-    architecture: 'Modular React architecture with code-split vendor chunks, custom hooks, and dynamic browser fallbacks.',
+    architecture:
+      'Modular React architecture with code-split vendor chunks, custom hooks, and dynamic browser fallbacks.',
     features: [
       'Interactive 3D WebGL wireframe sphere with custom orbit dust particles that tracks mouse coords.',
       'GSAP animations and Framer Motion micro-interactions.',
       'Cassie-style string pull theme toggle with spring bounce and localStorage persistence.',
       'Smooth scroll reveals and kinetic typography reveals.',
-      'Automatic CI/CD deployment pipeline via GitHub Actions and auto-sync file watchers.'
+      'Automatic CI/CD deployment pipeline via GitHub Actions and auto-sync file watchers.',
     ],
     demoLink: 'https://jagadeeshveeranki36.github.io/Portfolio/',
     githubLink: 'https://github.com/jagadeeshveeranki36/Portfolio',
-    icon: <Layers className="h-5 w-5 text-primary-505 dark:text-primary-300" />,
-    color: 'from-purple-500/15 dark:from-purple-500/30 to-transparent'
-  }
+    Icon: FaLayerGroup,
+  },
 ];
+
+function parseTitle(fullTitle) {
+  const openIdx = fullTitle.indexOf(' (');
+  if (openIdx === -1) return { name: fullTitle, category: 'Web Application' };
+  return {
+    name: fullTitle.slice(0, openIdx),
+    category: fullTitle.slice(openIdx + 2).replace(/\)$/, ''),
+  };
+}
 
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState(null);
+  const closeBtnRef = useRef(null);
+  const lastTriggerRef = useRef(null);
 
-  React.useEffect(() => {
-    if (selectedProject) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+  useEffect(() => {
+    if (!selectedProject) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 40);
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = '';
+      clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+      lastTriggerRef.current?.focus();
     };
   }, [selectedProject]);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1 }
-    }
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: 'easeOut' }
-    }
+  const openModal = (project, e) => {
+    lastTriggerRef.current = e.currentTarget;
+    setSelectedProject(project);
   };
 
   return (
-    <section
-      id="projects"
-      className="py-32 relative overflow-hidden px-6 md:px-12 border-t border-zinc-200/40 dark:border-zinc-850 bg-transparent"
-    >
-      {/* Morphing Liquid Blobs Background */}
-      <MorphingBackground colorTheme="blue" />
-
-      <div className="max-w-6xl mx-auto w-full relative z-10">
-        
-        {/* Section Heading - Swiss Minimal Brandbook */}
-        <div className="w-full flex items-baseline justify-between mb-20 border-b border-zinc-200/40 dark:border-zinc-850 pb-4">
-          <h2 className="font-display font-bold uppercase tracking-tight text-3xl text-zinc-900 dark:text-white">
-            Projects
-          </h2>
+    <section id="projects" className="py-16 sm:py-20 md:py-28 border-t border-line relative">
+      <div className="section-wrap">
+        <div className="section-heading">
+          <div>
+            <span className="section-kicker">04 · Selected Work</span>
+            <h2 className="section-title">Projects</h2>
+          </div>
         </div>
 
-        {/* Responsive 3-Column Projects Grid */}
-        <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto font-sans"
-        >
-          {projects.map((project) => (
-            <motion.div
-              key={project.id}
-              variants={cardVariants}
-              onClick={() => setSelectedProject(project)}
-              whileHover={{ 
-                borderRadius: "20px 8px 20px 8px", 
-                scale: 1.025,
-                y: -6,
-                borderColor: 'rgba(56, 189, 248, 0.4)',
-                transition: { type: 'spring', stiffness: 350, damping: 14 } 
-              }}
-              className="glass-card glass-card-hover group cursor-pointer overflow-hidden transition-all duration-300 flex flex-col justify-between border border-zinc-200/40 dark:border-zinc-850 relative"
-            >
-              {/* Card Header Panel */}
-              <div className={`h-24 bg-gradient-to-tr ${project.color} flex items-center justify-between px-6 border-b border-zinc-200/20 dark:border-zinc-800/35 relative overflow-hidden select-none`}>
-                <div className="flex items-center gap-3 relative z-10">
-                  <div className="w-10 h-10 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200/40 dark:border-zinc-800/40 flex items-center justify-center shadow-sm">
-                    {project.icon}
-                  </div>
-                  <div>
-                    <h3 className="font-display font-bold text-base text-zinc-900 dark:text-white leading-tight">
-                      {project.title.split(' (')[0]}
+        {/* Wide Alternating Featured Showcase Panels */}
+        <div className="space-y-12 md:space-y-14">
+          {projects.map((project, idx) => {
+            const { name, category } = parseTitle(project.title);
+            const Icon = project.Icon;
+            const reversed = idx % 2 === 1;
+
+            return (
+              <Reveal3D key={project.id} direction={reversed ? 'right' : 'left'}>
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                  {/* Narrative Column */}
+                  <div
+                    className={`lg:col-span-7 space-y-5 ${
+                      reversed ? 'lg:order-2' : 'lg:order-1'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-xs font-medium text-accent bg-accent-soft border border-accent/25 px-2.5 py-1 rounded-tag tabular-nums">
+                        {project.index}
+                      </span>
+                      <span className="text-xs font-medium text-ink-muted">
+                        {category}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-ink leading-tight tracking-[-0.025em]">
+                      {name}
                     </h3>
-                    <span className="font-mono text-[8.5px] uppercase tracking-wider text-zinc-450 dark:text-zinc-500 font-bold">
-                      {project.title.includes('(') ? '(' + project.title.split(' (')[1] : ''}
-                    </span>
-                  </div>
-                </div>
-              </div>
 
-              {/* Card Body */}
-              <div className="p-6 flex-grow flex flex-col justify-between select-none">
-                <div>
-                  <h4 className="font-display italic text-sm text-primary-505 dark:text-primary-300 mb-2 font-light">
-                    "{project.tagline}"
-                  </h4>
-                  <p className="text-zinc-500 dark:text-zinc-400 text-xs leading-relaxed mb-6">
-                    {project.summary}
-                  </p>
-                </div>
+                    <p className="text-[15px] font-medium text-accent leading-snug">
+                      {project.tagline}
+                    </p>
 
-                <div>
-                  {/* Tech Badges */}
-                  <div className="flex flex-wrap gap-1.5 mb-6">
-                    {project.tech.slice(0, 4).map((t) => (
-                      <span
-                        key={t}
-                        className="font-mono text-[8px] uppercase tracking-wider bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 px-2 py-0.5 rounded border border-zinc-200/20 dark:border-zinc-800/20 font-bold"
+                    <p className="text-sm md:text-[15px] text-ink-secondary leading-relaxed max-w-[60ch]">
+                      {project.summary}
+                    </p>
+
+                    <div className="flex flex-wrap gap-2">
+                      {project.tech.map((t) => (
+                        <span
+                          key={t}
+                          className="inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1.5 rounded-tag bg-surface border border-line text-ink-secondary"
+                        >
+                          <TechLogo name={t} className="w-3.5 h-3.5 flex-shrink-0" />
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={(e) => openModal(project, e)}
+                        className="btn-primary h-10 px-5 text-sm"
                       >
-                        {t}
-                      </span>
-                    ))}
-                    {project.tech.length > 4 && (
-                      <span className="font-mono text-[8px] uppercase tracking-wider bg-primary-505/10 text-primary-505 dark:text-primary-300 px-2 py-0.5 rounded font-bold">
-                        +{project.tech.length - 4} More
-                      </span>
-                    )}
+                        Explore Case Study
+                        <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+                      </button>
+
+                      <a
+                        href={project.githubLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-secondary h-10 px-4 text-sm"
+                      >
+                        <FaGithub className="w-4 h-4" aria-hidden="true" />
+                        GitHub
+                      </a>
+
+                      <a
+                        href={project.demoLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-secondary h-10 px-4 text-sm"
+                      >
+                        <ExternalLink className="w-4 h-4" strokeWidth={1.6} />
+                        Live demo
+                      </a>
+                    </div>
                   </div>
 
-                  {/* Trigger study link */}
-                  <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-widest text-zinc-900 dark:text-white border-t border-zinc-200/30 dark:border-zinc-800/30 pt-4 group-hover:text-primary-505 dark:group-hover:text-primary-300 transition-colors font-bold">
-                    <span>Explore Case Study</span>
-                    <span className="group-hover:translate-x-1.5 transition-transform duration-300">→</span>
+                  {/* Interactive 3D Architecture Preview Card */}
+                  <div
+                    className={`lg:col-span-5 ${
+                      reversed ? 'lg:order-1' : 'lg:order-2'
+                    }`}
+                  >
+                    <Tilt3DCard maxTilt={9} glareOpacity={0.16} scale={1.02}>
+                      <div className="card-3d p-5 sm:p-6 md:p-7 space-y-5 preserve-3d">
+                        {/* Window Title Chrome */}
+                        <div
+                          style={{ transform: 'translateZ(18px)' }}
+                          className="flex items-center justify-between pb-4 border-b border-line"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-9 h-9 rounded-control bg-accent-soft border border-accent/25 text-accent inline-flex items-center justify-center">
+                              <Icon className="w-4 h-4" aria-hidden="true" />
+                            </span>
+                            <div>
+                              <p className="font-display text-sm font-bold text-ink leading-tight">
+                                {name}
+                              </p>
+                              <p className="font-mono text-[11px] text-ink-muted">
+                                Case study {project.index}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
+                        </div>
+
+                        {/* Official Stack Logo Tile Grid */}
+                        <div
+                          style={{ transform: 'translateZ(26px)' }}
+                          className="grid grid-cols-2 sm:grid-cols-3 gap-2.5"
+                        >
+                          {project.tech.slice(0, 6).map((t) => (
+                            <div
+                              key={t}
+                              className="p-3 rounded-control bg-raised border border-line flex flex-col items-center justify-center gap-1.5 text-center"
+                            >
+                              <TechLogo name={t} className="w-5 h-5" />
+                              <span className="text-[11px] font-medium text-ink-secondary leading-tight truncate w-full">
+                                {t === 'Spring Task Scheduler' ? 'Scheduler' : t.split(' / ')[0]}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Architecture Note */}
+                        <div
+                          style={{ transform: 'translateZ(16px)' }}
+                          className="p-3.5 rounded-control bg-paper border border-line text-xs text-ink-secondary leading-relaxed"
+                        >
+                          <span className="font-mono text-[10px] text-accent block mb-1">
+                            Architecture
+                          </span>
+                          {project.architecture}
+                        </div>
+                      </div>
+                    </Tilt3DCard>
                   </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-
+              </Reveal3D>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Case Study Modal Details Overlay */}
+      {/* Accessible 3D Case Study Modal */}
       <AnimatePresence>
         {selectedProject && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            
-            {/* Backdrop */}
+          <div
+            style={{ perspective: '1200px' }}
+            className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+          >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
               onClick={() => setSelectedProject(null)}
-              className="fixed inset-0 bg-zinc-955/40 backdrop-blur-md"
+              className="fixed inset-0 bg-ink/45 dark:bg-black/75 backdrop-blur-sm"
+              aria-hidden="true"
             />
 
-            {/* Modal Body */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.98, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98, y: 20 }}
-              transition={{ type: 'spring', damping: 28, stiffness: 240 }}
-              className="bg-zinc-50 dark:bg-zinc-955 border border-zinc-250 dark:border-zinc-800 rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto shadow-2xl z-10 flex flex-col font-sans"
+              initial={{ opacity: 0, y: 20, rotateX: 8, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, rotateX: -5, scale: 0.97 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 w-full max-w-3xl max-h-[90svh] sm:max-h-[85vh] overflow-y-auto rounded-panel bg-surface border border-line-strong shadow-panel flex flex-col"
             >
-              {/* Header */}
-              <div className="p-6 md:p-8 border-b border-zinc-200 dark:border-zinc-800/60 flex items-start justify-between bg-zinc-50/80 dark:bg-zinc-955/85 sticky top-0 backdrop-blur-md z-20">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-zinc-150 dark:bg-zinc-900 border border-zinc-200/40 dark:border-zinc-800/40 flex items-center justify-center flex-shrink-0">
-                    {selectedProject.icon}
-                  </div>
-                  <div>
-                    <h3 className="font-display font-bold text-2xl text-zinc-900 dark:text-white leading-tight">
-                      {selectedProject.title}
-                    </h3>
-                    <p className="font-display italic text-sm text-primary-505 dark:text-primary-300 mt-1">
-                      "{selectedProject.tagline}"
-                    </p>
-                  </div>
+              <div className="sticky top-0 z-10 px-5 sm:px-6 md:px-8 py-4 sm:py-5 bg-surface border-b border-line flex items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <span className="font-mono text-xs font-medium text-accent tabular-nums">
+                    Case study {selectedProject.index}
+                  </span>
+                  <h3
+                    id="project-modal-title"
+                    className="font-display text-xl sm:text-2xl font-bold text-ink leading-tight tracking-[-0.02em] break-words"
+                  >
+                    {selectedProject.title}
+                  </h3>
+                  <p className="text-sm text-ink-secondary">
+                    {selectedProject.tagline}
+                  </p>
                 </div>
+
                 <button
+                  ref={closeBtnRef}
+                  type="button"
                   onClick={() => setSelectedProject(null)}
-                  className="p-1.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors border border-zinc-200/40 dark:border-zinc-800 cursor-pointer"
-                  aria-label="Close modal"
+                  className="w-9 h-9 rounded-control border border-line-strong bg-raised hover:bg-accent-soft text-ink-secondary hover:text-accent inline-flex items-center justify-center flex-shrink-0 cursor-pointer focus-ring transition-colors duration-150"
+                  aria-label="Close case study dialog"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="w-4 h-4" strokeWidth={1.75} />
                 </button>
               </div>
 
-              {/* Content */}
-              <div className="p-6 md:p-8 space-y-6">
+              <div className="px-5 sm:px-6 md:px-8 py-5 sm:py-6 space-y-6">
                 <div>
-                  <h4 className="font-mono text-[9px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2 font-bold">
+                  <h4 className="text-xs font-semibold text-ink-muted mb-2">
                     Overview
                   </h4>
-                  <p className="text-zinc-650 dark:text-zinc-300 text-base leading-relaxed">
+                  <p className="text-sm md:text-[15px] text-ink-secondary leading-relaxed">
                     {selectedProject.summary}
                   </p>
                 </div>
 
                 <div>
-                  <h4 className="font-mono text-[9px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-3 font-bold">
+                  <h4 className="text-xs font-semibold text-ink-muted mb-3">
                     Technologies Used
                   </h4>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {selectedProject.tech.map((t) => (
                       <span
                         key={t}
-                        className="font-mono text-[9px] uppercase tracking-wider bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-355 px-2.5 py-1 rounded border border-zinc-200/30 dark:border-zinc-800/30 font-bold"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1.5 rounded-tag bg-raised border border-line text-ink"
                       >
+                        <TechLogo name={t} className="w-3.5 h-3.5 flex-shrink-0" />
                         {t}
                       </span>
                     ))}
@@ -269,25 +354,28 @@ export default function Projects() {
                 </div>
 
                 <div>
-                  <h4 className="font-mono text-[9px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2 font-bold">
-                    Architecture & Patterns
+                  <h4 className="text-xs font-semibold text-ink-muted mb-2">
+                    Architecture &amp; Patterns
                   </h4>
-                  <div className="p-4 rounded-xl bg-zinc-100/40 dark:bg-zinc-900/40 border border-zinc-200/40 dark:border-zinc-800/40 text-zinc-705 dark:text-zinc-300 text-sm leading-relaxed flex items-start gap-2.5">
-                    <Check className="h-4 w-4 text-primary-505 dark:text-primary-300 flex-shrink-0 mt-0.5" />
-                    <span>{selectedProject.architecture}</span>
+                  <div className="p-4 rounded-card bg-paper border border-line text-sm text-ink-secondary leading-relaxed">
+                    {selectedProject.architecture}
                   </div>
                 </div>
 
                 <div>
-                  <h4 className="font-mono text-[9px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-3 font-bold">
+                  <h4 className="text-xs font-semibold text-ink-muted mb-3">
                     Key Features
                   </h4>
                   <ul className="space-y-3">
                     {selectedProject.features.map((feature, i) => (
-                      <li key={i} className="flex items-start gap-3 text-zinc-600 dark:text-zinc-300 text-sm leading-relaxed">
-                        <div className="w-5 h-5 rounded-full bg-primary-505/10 dark:bg-primary-505/5 flex items-center justify-center flex-shrink-0 mt-0.5 border border-primary-505/20">
-                          <Check className="h-2.5 w-2.5 text-primary-505 dark:text-primary-300" strokeWidth={3} />
-                        </div>
+                      <li
+                        key={i}
+                        className="flex items-start gap-3 text-sm text-ink-secondary leading-relaxed"
+                      >
+                        <Check
+                          className="w-4 h-4 text-positive flex-shrink-0 mt-0.5"
+                          strokeWidth={2}
+                        />
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -295,24 +383,26 @@ export default function Projects() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="p-6 border-t border-zinc-200 dark:border-zinc-800/60 bg-zinc-50/80 dark:bg-zinc-950/80 flex gap-4 sticky bottom-0 backdrop-blur-md">
-                <LiquidButton
+              <div className="sticky bottom-0 px-5 sm:px-6 md:px-8 py-4 bg-surface border-t border-line flex flex-col sm:flex-row gap-3">
+                <a
                   href={selectedProject.githubLink}
-                  className="flex-1 btn-secondary"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary flex-1"
                 >
-                  <Github className="h-4 w-4 mr-2" />
+                  <FaGithub className="w-4 h-4" aria-hidden="true" />
                   GitHub Repo
-                </LiquidButton>
-                <LiquidButton
+                </a>
+                <a
                   href={selectedProject.demoLink}
-                  className="btn-primary flex-1 animate-shimmer"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary flex-1"
                 >
-                  <ExternalLink className="h-4 w-4 mr-2" />
+                  <ExternalLink className="w-4 h-4" strokeWidth={1.75} />
                   Live Demo
-                </LiquidButton>
+                </a>
               </div>
-
             </motion.div>
           </div>
         )}

@@ -1,107 +1,91 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Award, Terminal, Palette, BrainCircuit, Database, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
+import Reveal3D from '../components/Reveal3D';
+import Tilt3DCard from '../components/Tilt3DCard';
+import CertSeal from '../components/CertSeal';
 
 const certifications = [
   {
     title: 'Java Full Stack Development',
     provider: 'OTP Technologies & Pvt Ltd',
-    description: 'Comprehensive certification covering Core Java, OOPs paradigms, Spring Boot microservices, Hibernate/JPA, and full-stack integration.',
-    icon: <Terminal className="h-5 w-5 text-primary-505 dark:text-primary-300" />,
-    badgeColor: 'bg-primary-505/10 text-primary-605 dark:text-primary-300'
+    description:
+      'Comprehensive certification covering Core Java, OOPs paradigms, Spring Boot microservices, Hibernate/JPA, and full-stack integration.',
   },
   {
     title: 'Graphic Designing Course',
     provider: 'Co Skills',
-    description: 'Practical training on layouts, visual storytelling, design principles, and modern typography guidelines.',
-    icon: <Palette className="h-5 w-5 text-primary-505 dark:text-primary-300" />,
-    badgeColor: 'bg-primary-505/10 text-primary-605 dark:text-primary-300'
+    description:
+      'Practical training on layouts, visual storytelling, design principles, and modern typography guidelines.',
   },
   {
     title: 'Artificial Intelligence Introduction',
     provider: 'Great Learning',
-    description: 'Foundational introduction to AI models, machine learning concepts, neural network architectures, and automation.',
-    icon: <BrainCircuit className="h-5 w-5 text-primary-505 dark:text-primary-300" />,
-    badgeColor: 'bg-primary-505/10 text-primary-605 dark:text-primary-300'
+    description:
+      'Foundational introduction to AI models, machine learning concepts, neural network architectures, and automation.',
   },
   {
     title: 'Database & SQL for Backend Engineers',
     provider: 'IBM',
-    description: 'Relational database schema design, normalization, complex SQL joins, indexing, and transactional integrity.',
-    icon: <Database className="h-5 w-5 text-primary-505 dark:text-primary-300" />,
-    badgeColor: 'bg-primary-505/10 text-primary-605 dark:text-primary-300'
+    description:
+      'Relational database schema design, normalization, complex SQL joins, indexing, and transactional integrity.',
   },
   {
     title: 'Workshop on Enterprise Web Applications',
     provider: 'APSDC',
-    description: 'Hands-on practical workshop exploring enterprise backend architecture, REST APIs, and modern deployment pipelines.',
-    icon: <Award className="h-5 w-5 text-primary-505 dark:text-primary-300" />,
-    badgeColor: 'bg-primary-505/10 text-primary-605 dark:text-primary-300'
-  }
+    description:
+      'Hands-on practical workshop exploring enterprise backend architecture, REST APIs, and modern deployment pipelines.',
+  },
 ];
 
 export default function Certifications() {
   return (
-    <section id="certifications" className="py-32 relative overflow-hidden px-6 md:px-12 bg-transparent border-t border-zinc-200/40 dark:border-zinc-850">
-      <div className="max-w-7xl mx-auto relative z-10">
-        
-        {/* Section Heading - Swiss Minimal Brandbook */}
-        <div className="w-full flex items-baseline justify-between mb-20 border-b border-zinc-200/40 dark:border-zinc-850 pb-4">
-          <h2 className="font-display font-bold uppercase tracking-tight text-3xl text-zinc-900 dark:text-white">
-            Certifications
-          </h2>
+    <section id="certifications" className="py-16 sm:py-20 md:py-28 border-t border-line relative">
+      <div className="section-wrap">
+        <div className="section-heading">
+          <div>
+            <span className="section-kicker">06 · Credentials</span>
+            <h2 className="section-title">Certifications</h2>
+          </div>
         </div>
 
-        {/* Certifications Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto font-sans">
-          {certifications.map((cert, index) => (
-            <motion.div
-              key={cert.title}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-100px' }}
-              transition={{ duration: 0.4, delay: index * 0.08 }}
-              whileHover={{ 
-                y: -4,
-                borderColor: 'rgba(56, 189, 248, 0.4)',
-                transition: { type: 'spring', stiffness: 400, damping: 15 }
-              }}
-              className="glass-card p-6 flex flex-col justify-between cursor-pointer group select-none relative overflow-hidden border border-zinc-200/40 dark:border-zinc-850 hover:shadow-md transition-all duration-300 origin-center"
-            >
-              <div>
-                {/* Header Icon & Provider */}
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center border border-zinc-200/40 dark:border-zinc-800/40 shadow-sm flex-shrink-0">
-                    {cert.icon}
+        {/* Full-Width Executive Credential Rows with Custom Brand Seals */}
+        <div className="space-y-4">
+          {certifications.map((cert, idx) => (
+            <Reveal3D key={cert.title} delay={idx * 0.04}>
+              <Tilt3DCard maxTilt={3.5} glareOpacity={0.1} scale={1.008}>
+                <article className="card-3d px-5 sm:px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 preserve-3d">
+                  <div
+                    style={{ transform: 'translateZ(18px)' }}
+                    className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4 min-w-0 flex-1"
+                  >
+                    <CertSeal provider={cert.provider} />
+                    <div className="min-w-0 space-y-1">
+                      <h3 className="font-display text-base sm:text-lg font-bold text-ink leading-snug">
+                        {cert.title}
+                      </h3>
+                      <p className="text-sm text-ink-secondary leading-relaxed">
+                        {cert.description}
+                      </p>
+                    </div>
                   </div>
-                  <span className={`text-[9px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-current/10 ${cert.badgeColor}`}>
-                    {cert.provider}
-                  </span>
-                </div>
 
-                {/* Title */}
-                <h3 className="font-display font-bold text-base text-zinc-905 dark:text-white group-hover:text-primary-505 transition-colors duration-300 leading-snug mb-2">
-                  {cert.title}
-                </h3>
-
-                {/* Description */}
-                <p className="text-zinc-500 dark:text-zinc-400 text-xs leading-relaxed mb-6">
-                  {cert.description}
-                </p>
-              </div>
-
-              {/* Verified Badge */}
-              <div className="flex items-center gap-1.5 text-[9px] font-mono font-bold uppercase tracking-widest text-emerald-500 border-t border-zinc-205/30 dark:border-zinc-850 pt-4">
-                <div className="w-4 h-4 rounded-full bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
-                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                </div>
-                Verified Credential
-              </div>
-
-            </motion.div>
+                  <div
+                    style={{ transform: 'translateZ(14px)' }}
+                    className="flex md:flex-col items-center md:items-end justify-between flex-wrap gap-1.5 md:min-w-[168px] lg:min-w-[195px] flex-shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-line"
+                  >
+                    <span className="font-mono text-xs text-ink-muted text-right">
+                      {cert.provider}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-positive">
+                      <Check className="w-3.5 h-3.5" strokeWidth={2} />
+                      Verified Credential
+                    </span>
+                  </div>
+                </article>
+              </Tilt3DCard>
+            </Reveal3D>
           ))}
         </div>
-
       </div>
     </section>
   );

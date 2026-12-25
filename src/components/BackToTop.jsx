@@ -7,39 +7,38 @@ export default function BackToTop() {
 
   useEffect(() => {
     const toggleVisibility = () => {
-      if (window.scrollY > 300) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
+      setIsVisible(window.scrollY > 360);
     };
 
-    window.addEventListener('scroll', toggleVisibility);
+    window.addEventListener('scroll', toggleVisibility, { passive: true });
+    toggleVisibility();
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (window.__lenis && !reduceMotion) {
+      window.__lenis.scrollTo(0);
+    } else {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
   };
 
   return (
     <AnimatePresence>
       {isVisible && (
         <motion.button
+          type="button"
           onClick={scrollToTop}
-          initial={{ opacity: 0, scale: 0.3, y: 30 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.3, y: 30 }}
-          transition={{ type: 'spring', stiffness: 250, damping: 22 }}
-          whileHover={{ scale: 1.12, y: -5 }}
-          whileTap={{ scale: 0.88 }}
-          className="fixed bottom-6 right-6 p-3.5 rounded-full bg-primary-500 hover:bg-primary-600 text-white shadow-2xl z-40 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/50"
-          aria-label="Back to Top"
+          initial={{ opacity: 0, y: 12, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 12, scale: 0.9 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-10 h-10 sm:w-11 sm:h-11 rounded-control bg-accent-btn hover:bg-accent-hover text-accent-fg shadow-btn inline-flex items-center justify-center z-40 cursor-pointer focus-ring transition-[background-color,transform] duration-150 hover:-translate-y-0.5 active:scale-[0.96]"
+          aria-label="Back to top"
+          title="Back to top"
         >
-          <ArrowUp className="h-5 w-5" strokeWidth={2.5} />
+          <ArrowUp className="w-4 h-4" strokeWidth={2} />
         </motion.button>
       )}
     </AnimatePresence>

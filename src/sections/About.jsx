@@ -1,115 +1,107 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Heart } from 'lucide-react';
-import MorphingBackground from '../components/MorphingBackground';
+import { GraduationCap, Globe2, Layers } from 'lucide-react';
+import Reveal3D from '../components/Reveal3D';
+import Tilt3DCard from '../components/Tilt3DCard';
+
+const facts = [
+  {
+    num: '01',
+    title: 'Academic Foundation',
+    Icon: GraduationCap,
+    description:
+      'Currently pursuing MCA at VRIT (JNTUK, 2024-2026). Graduated B.Sc. with a 9.2 CGPA from Sir C.R. Reddy College, establishing strong database and logic fundamentals.',
+  },
+  {
+    num: '02',
+    title: 'Relocatable / Remote',
+    Icon: Globe2,
+    description:
+      'Based in Eluru, Andhra Pradesh, India. Prepared for remote team workflows, structured collaboration, or relocating to development hubs.',
+  },
+  {
+    num: '03',
+    title: 'Design-Code Union',
+    Icon: Layers,
+    description:
+      'Certified in graphic design. I bridge enterprise backend logic (Java/Spring Boot) with visually cohesive layouts and fluid interactive transitions.',
+  },
+];
 
 export default function About() {
-  const facts = [
-    {
-      num: '01',
-      title: 'Academic Foundation',
-      description: 'Currently pursuing MCA at VRIT (JNTUK, 2024-2026). Graduated B.Sc. with a 9.2 CGPA from Sir C.R. Reddy College, establishing strong database and logic fundamentals.',
-    },
-    {
-      num: '02',
-      title: 'Relocatable / Remote',
-      description: 'Based in Eluru, Andhra Pradesh, India. Prepared for remote team workflows, structured collaboration, or relocating to development hubs.',
-    },
-    {
-      num: '03',
-      title: 'Design-Code Union',
-      description: 'Certified in graphic design. I bridge enterprise backend logic (Java/Spring Boot) with visually cohesive layouts and fluid interactive transitions.',
-    },
-  ];
-
   return (
-    <section id="about" className="py-32 relative overflow-hidden px-6 md:px-12 border-t border-zinc-200/40 dark:border-zinc-850 bg-transparent">
-      {/* Morphing Liquid Blobs Background (Ice Blue Theme) */}
-      <MorphingBackground colorTheme="blue" />
-
-      <div className="max-w-6xl mx-auto relative z-10">
-        
-        {/* Section Heading - Swiss Minimal Brandbook */}
-        <div className="w-full flex items-baseline justify-between mb-20 border-b border-zinc-200/40 dark:border-zinc-850 pb-4">
-          <h2 className="font-display font-bold uppercase tracking-tight text-3xl text-zinc-900 dark:text-white">
-            About
-          </h2>
+    <section id="about" className="py-16 sm:py-20 md:py-28 border-t border-line relative">
+      <div className="section-wrap">
+        <div className="section-heading">
+          <div>
+            <span className="section-kicker">02 · Profile</span>
+            <h2 className="section-title">About</h2>
+          </div>
         </div>
 
-        {/* Layout Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start font-sans">
-          
-          {/* Left Column: Narrative (Spans 7) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 0.7 }}
-            className="lg:col-span-7 space-y-8 text-zinc-650 dark:text-zinc-300 text-base md:text-lg leading-relaxed"
-          >
-            {/* Bold Lead Statement */}
-            <p className="font-display italic text-3xl text-zinc-900 dark:text-white leading-tight font-light">
+        {/* Full-Width Executive Statement & Two-Column Narrative */}
+        <Reveal3D>
+          <div className="card-3d p-5 sm:p-7 md:p-10 mb-6 sm:mb-8 space-y-6 sm:space-y-8">
+            <p className="font-display text-xl sm:text-3xl md:text-[34px] font-semibold leading-[1.24] tracking-[-0.025em] text-ink max-w-[34ch]">
               “I believe in writing code that is as secure and reliable as it is visually precise.”
             </p>
-            
-            <p>
-              I am Jagadeesh Veeranki, a Master of Computer Applications (MCA) student at Varaprasad Reddy Institute of Technology (VRIT), Guntur. I specialize in building robust enterprise full-stack applications with Java, Spring Boot, and React, planning structured relational databases, and crafting modern user interfaces.
-            </p>
 
-            <p>
-              My coding journey focuses on building applications that solve real-world problems with scalable architecture. Whether designing microservices with Spring Boot and Spring Security (JWT, role-based access control, secure REST endpoints) or crafting reactive frontends with state management and dynamic visual dashboards, I prioritize clean architecture, rock-solid security, and seamless usability.
-            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 text-[15px] text-ink-secondary leading-[1.72] pt-6 border-t border-line">
+              <div className="space-y-4">
+                <p>
+                  I am Jagadeesh Veeranki, a Master of Computer Applications (MCA) student at Varaprasad Reddy Institute of Technology (VRIT), Guntur. I specialize in building robust enterprise full-stack applications with Java, Spring Boot, and React, planning structured relational databases, and crafting modern user interfaces.
+                </p>
+                <div className="flex items-center gap-2.5 text-xs font-mono text-accent pt-1">
+                  <span className="w-2 h-2 rounded-full bg-accent flex-shrink-0" aria-hidden="true" />
+                  <span>Adaptable · Detail-Oriented · Creative</span>
+                </div>
+              </div>
 
-            <p>
-              Complementing my technical capabilities is a certified background in Graphic Design. This allows me to approach development from a visual standpoint—designing clean grids, respecting whitespace, and incorporating micro-interactions that elevate user experiences from ordinary to crafted.
-            </p>
-            
-            <div className="pt-6 flex items-center gap-3 text-xs font-mono tracking-widest text-zinc-400 dark:text-zinc-500 uppercase">
-              <Heart className="h-3.5 w-3.5 text-primary-505 dark:text-primary-400 animate-pulse fill-primary-505/20" />
-              <span>Adaptable · Detail-Oriented · Creative</span>
+              <div className="space-y-4">
+                <p>
+                  My coding journey focuses on building applications that solve real-world problems with scalable architecture. Whether designing microservices with Spring Boot and Spring Security (JWT, role-based access control, secure REST endpoints) or crafting reactive frontends with state management and dynamic visual dashboards, I prioritize clean architecture, rock-solid security, and seamless usability.
+                </p>
+                <p>
+                  Complementing my technical capabilities is a certified background in Graphic Design. This allows me to approach development from a visual standpoint—designing clean grids, respecting whitespace, and incorporating micro-interactions that elevate user experiences from ordinary to crafted.
+                </p>
+              </div>
             </div>
-          </motion.div>
-
-          {/* Right Column: Typographic Fact Cards (Spans 5) */}
-          <div className="lg:col-span-5 space-y-6">
-            {facts.map((fact, i) => (
-              <motion.div
-                key={fact.num}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-100px' }}
-                transition={{ duration: 0.6, delay: i * 0.15 }}
-                whileHover={{ 
-                  borderRadius: "20px 8px 20px 8px", 
-                  scale: 1.025,
-                  y: -4,
-                  borderColor: 'rgba(56, 189, 248, 0.4)',
-                  transition: { type: 'spring', stiffness: 400, damping: 12 }
-                }}
-                className="glass-card p-6 flex flex-col gap-4 border border-zinc-200/40 dark:border-zinc-850 hover:border-zinc-300 dark:hover:border-zinc-800 transition-all duration-300 shadow-sm cursor-pointer select-none origin-center"
-              >
-                <div className="flex items-baseline justify-between border-b border-zinc-250/20 dark:border-zinc-800/40 pb-2">
-                  <span className="font-display text-2xl font-semibold text-primary-505 dark:text-primary-300">
-                    {fact.num}
-                  </span>
-                  <span className="font-mono text-[9px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 font-bold">
-                    FACT SHEET
-                  </span>
-                </div>
-                <div>
-                  <h4 className="font-display font-bold text-lg text-zinc-909 dark:text-white mb-2 leading-tight">
-                    {fact.title}
-                  </h4>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                    {fact.description}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
           </div>
+        </Reveal3D>
 
+        {/* Three Horizontal Equal-Height 3D Pillar Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {facts.map((fact, idx) => {
+            const Icon = fact.Icon;
+            return (
+              <Reveal3D key={fact.num} delay={idx * 0.08} className="h-full">
+                <Tilt3DCard maxTilt={8} glareOpacity={0.14} scale={1.018}>
+                  <div className="card-3d p-6 h-full flex flex-col gap-4 preserve-3d">
+                    <div
+                      style={{ transform: 'translateZ(20px)' }}
+                      className="flex items-center justify-between"
+                    >
+                      <span className="w-10 h-10 rounded-control bg-accent-soft border border-accent/25 text-accent inline-flex items-center justify-center">
+                        <Icon className="w-5 h-5" strokeWidth={1.6} />
+                      </span>
+                      <span className="font-mono text-xs font-medium text-ink-muted tabular-nums">
+                        {fact.num}
+                      </span>
+                    </div>
+
+                    <div style={{ transform: 'translateZ(16px)' }} className="space-y-2">
+                      <h3 className="font-display text-lg font-bold text-ink">
+                        {fact.title}
+                      </h3>
+                      <p className="text-sm text-ink-secondary leading-relaxed">
+                        {fact.description}
+                      </p>
+                    </div>
+                  </div>
+                </Tilt3DCard>
+              </Reveal3D>
+            );
+          })}
         </div>
-
       </div>
     </section>
   );

@@ -1,33 +1,56 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, Github, Linkedin, CheckCircle, AlertCircle, Loader } from 'lucide-react';
+import { Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { FaEnvelope, FaPhone, FaLocationDot, FaGithub, FaLinkedinIn } from 'react-icons/fa6';
 import emailjs from '@emailjs/browser';
-import MorphingBackground from '../components/MorphingBackground';
-import LiquidButton from '../components/LiquidButton';
+import Reveal3D from '../components/Reveal3D';
+import Tilt3DCard from '../components/Tilt3DCard';
+
+const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_uz96rgn';
+const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_shm5idp';
+const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '7RoGA3HIX-KaZVKia';
 
 export default function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', title: '', message: '' });
-  const [status, setStatus] = useState('idle'); // idle, sending, success, error
+  const [status, setStatus] = useState('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [invalidFields, setInvalidFields] = useState([]);
+  const resetTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    };
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    // Clear invalid field highlights on user typing
     if (invalidFields.includes(name)) {
       setInvalidFields((prev) => prev.filter((f) => f !== name));
+    }
+    if (status === 'error') {
+      setStatus('idle');
+      setErrorMessage('');
     }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const newInvalidFields = [];
+    if (status === 'sending') return;
 
-    if (!formData.name) newInvalidFields.push('name');
-    if (!formData.email) newInvalidFields.push('email');
-    if (!formData.title) newInvalidFields.push('title');
-    if (!formData.message) newInvalidFields.push('message');
+    const trimmed = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      title: formData.title.trim(),
+      message: formData.message.trim(),
+    };
+
+    const newInvalidFields = [];
+    if (!trimmed.name) newInvalidFields.push('name');
+    if (!trimmed.email) newInvalidFields.push('email');
+    if (!trimmed.title) newInvalidFields.push('title');
+    if (!trimmed.message) newInvalidFields.push('message');
 
     if (newInvalidFields.length > 0) {
       setInvalidFields(newInvalidFields);
@@ -37,7 +60,7 @@ export default function Contact() {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
+    if (!emailRegex.test(trimmed.email)) {
       setInvalidFields(['email']);
       setStatus('error');
       setErrorMessage('Please enter a valid email address.');
@@ -45,289 +68,274 @@ export default function Contact() {
     }
 
     setStatus('sending');
+    setErrorMessage('');
 
-    // Send the email using the exact EmailJS credentials requested
-    emailjs.send(
-      'service_uz96rgn',
-      'template_shm5idp',
-      {
-        name: formData.name,
-        email: formData.email,
-        title: formData.title, // Subject line matching template variable
-        message: formData.message
-      },
-      '7RoGA3HIX-KaZVKia'
-    )
-    .then((response) => {
-      console.log('SUCCESS!', response.status, response.text);
-      setStatus('success');
-      setFormData({ name: '', email: '', title: '', message: '' });
-      setInvalidFields([]);
-      // Reset toast back to idle after 5 seconds
-      setTimeout(() => setStatus('idle'), 5000);
-    })
-    .catch((error) => {
-      console.error('FAILED...', error);
-      setStatus('error');
-      setErrorMessage('Failed to send message. Please verify network or key validity.');
-    });
+    emailjs
+      .send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          name: trimmed.name,
+          email: trimmed.email,
+          title: trimmed.title,
+          message: trimmed.message,
+        },
+        EMAILJS_PUBLIC_KEY
+      )
+      .then(() => {
+        setStatus('success');
+        setFormData({ name: '', email: '', title: '', message: '' });
+        setInvalidFields([]);
+        if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+        resetTimerRef.current = setTimeout(() => setStatus('idle'), 5000);
+      })
+      .catch((error) => {
+        console.error('EmailJS request failed:', error);
+        setStatus('error');
+        setErrorMessage('Failed to send message. Please verify network or try emailing directly.');
+      });
   };
 
-  const shakeVariants = {
-    shake: {
-      x: [0, -10, 10, -10, 10, -10, 10, 0],
-      transition: { duration: 0.5 }
-    }
-  };
+  const inputClass = (field) =>
+    `w-full px-3.5 py-2.5 rounded-control border bg-paper text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 transition-colors duration-150 ${
+      invalidFields.includes(field)
+        ? 'border-negative focus:border-negative focus:ring-negative/20'
+        : 'border-line-strong focus:border-accent focus:ring-accent/20'
+    }`;
 
   return (
-    <section id="contact" className="py-32 relative overflow-hidden px-6 md:px-12 border-t border-zinc-200/40 dark:border-zinc-850 bg-transparent">
-      {/* Morphing Liquid Blobs Background (Ice Blue Theme) */}
-      <MorphingBackground colorTheme="blue" />
-
-      <div className="max-w-6xl mx-auto relative z-10 font-sans">
-        
-        {/* Section Heading - Swiss Minimal Brandbook */}
-        <div className="w-full flex items-baseline justify-between mb-20 border-b border-zinc-200/40 dark:border-zinc-850 pb-4">
-          <h2 className="font-display font-bold uppercase tracking-tight text-3xl text-zinc-900 dark:text-white">
-            Contact
-          </h2>
+    <section id="contact" className="py-16 sm:py-20 md:py-28 border-t border-line relative">
+      <div className="section-wrap">
+        <div className="section-heading">
+          <div>
+            <span className="section-kicker">07 · Get in Touch</span>
+            <h2 className="section-title">Contact</h2>
+          </div>
         </div>
 
-        {/* Layout Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-stretch max-w-5xl mx-auto">
-          
-          {/* Left Column: Contact Details */}
-          <div className="lg:col-span-5 flex flex-col justify-between gap-8 z-10">
-            <div className="space-y-6">
-              <h3 className="font-display font-bold text-2xl text-zinc-900 dark:text-white leading-tight">
-                Let's discuss your next project.
-              </h3>
-              <p className="text-zinc-500 dark:text-zinc-400 text-sm leading-relaxed">
-                Whether you have an opening, a question, or a project collaboration idea, feel free to reach out. I am highly responsive and available to connect.
-              </p>
+        {/* Inverted Split: Form Left, Direct Details Right */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Column: Inquiry Form */}
+          <div className="lg:col-span-7">
+            <Reveal3D direction="left">
+              <Tilt3DCard maxTilt={2.5} glareOpacity={0.07} scale={1.003}>
+                <div className="card-3d p-5 sm:p-6 md:p-8">
+                  <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div>
+                        <label htmlFor="contact-name" className="block text-xs font-semibold text-ink-secondary mb-2">
+                          Your name
+                        </label>
+                        <input
+                          type="text"
+                          id="contact-name"
+                          name="name"
+                          value={formData.name}
+                          onChange={handleChange}
+                          aria-invalid={invalidFields.includes('name')}
+                          autoComplete="name"
+                          placeholder="Enter your name"
+                          className={inputClass('name')}
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="contact-email" className="block text-xs font-semibold text-ink-secondary mb-2">
+                          Email address
+                        </label>
+                        <input
+                          type="email"
+                          id="contact-email"
+                          name="email"
+                          value={formData.email}
+                          onChange={handleChange}
+                          aria-invalid={invalidFields.includes('email')}
+                          autoComplete="email"
+                          placeholder="Enter your email"
+                          className={inputClass('email')}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="contact-title" className="block text-xs font-semibold text-ink-secondary mb-2">
+                        Subject
+                      </label>
+                      <input
+                        type="text"
+                        id="contact-title"
+                        name="title"
+                        value={formData.title}
+                        onChange={handleChange}
+                        aria-invalid={invalidFields.includes('title')}
+                        placeholder="Subject of message"
+                        className={inputClass('title')}
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="contact-message" className="block text-xs font-semibold text-ink-secondary mb-2">
+                        Message
+                      </label>
+                      <textarea
+                        id="contact-message"
+                        name="message"
+                        rows={5}
+                        value={formData.message}
+                        onChange={handleChange}
+                        aria-invalid={invalidFields.includes('message')}
+                        placeholder="Write your message here"
+                        className={`${inputClass('message')} resize-y min-h-[120px]`}
+                      />
+                    </div>
+
+                    <AnimatePresence mode="wait">
+                      {status === 'error' && (
+                        <motion.div
+                          key="error"
+                          role="alert"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.18 }}
+                          className="p-3.5 rounded-control bg-negative-soft border border-negative/30 text-negative text-sm flex items-center gap-2.5"
+                        >
+                          <AlertCircle className="w-4 h-4 flex-shrink-0" strokeWidth={1.75} />
+                          <span>{errorMessage}</span>
+                        </motion.div>
+                      )}
+
+                      {status === 'success' && (
+                        <motion.div
+                          key="success"
+                          role="status"
+                          aria-live="polite"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.18 }}
+                          className="p-3.5 rounded-control bg-positive-soft border border-positive/30 text-positive text-sm flex items-center gap-2.5"
+                        >
+                          <CheckCircle2 className="w-4 h-4 flex-shrink-0" strokeWidth={1.75} />
+                          <span>Your message was sent successfully.</span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <button
+                      type="submit"
+                      disabled={status === 'sending'}
+                      className="btn-primary w-full"
+                    >
+                      {status === 'sending' ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />
+                          Sending message
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" strokeWidth={1.75} />
+                          Send Message
+                        </>
+                      )}
+                    </button>
+                  </form>
+                </div>
+              </Tilt3DCard>
+            </Reveal3D>
+          </div>
+
+          {/* Right Column: Direct Details */}
+          <div className="lg:col-span-5 space-y-6">
+            <Reveal3D direction="right">
+              <div className="space-y-3">
+                <h3 className="font-display text-2xl md:text-3xl font-bold text-ink leading-tight tracking-[-0.02em]">
+                  Let's discuss your next project.
+                </h3>
+                <p className="text-sm md:text-[15px] text-ink-secondary leading-relaxed">
+                  Whether you have an opening, a question, or a project collaboration idea, feel free to reach out. I am highly responsive and available to connect.
+                </p>
+              </div>
+            </Reveal3D>
+
+            <div className="space-y-3">
+              <Reveal3D direction="right" delay={0.05}>
+                <Tilt3DCard maxTilt={6} glareOpacity={0.14} scale={1.015}>
+                  <div className="card-3d p-4 flex items-center gap-3.5">
+                    <span className="w-10 h-10 rounded-control bg-accent-soft border border-accent/25 text-accent inline-flex items-center justify-center flex-shrink-0">
+                      <FaEnvelope className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs text-ink-muted">Email address</p>
+                      <a
+                        href="mailto:jagadeeshveeranki30@gmail.com"
+                        className="text-[13px] sm:text-sm font-semibold text-ink hover:text-accent focus-ring rounded-tag transition-colors duration-150 break-all"
+                      >
+                        jagadeeshveeranki30@gmail.com
+                      </a>
+                    </div>
+                  </div>
+                </Tilt3DCard>
+              </Reveal3D>
+
+              <Reveal3D direction="right" delay={0.1}>
+                <Tilt3DCard maxTilt={6} glareOpacity={0.14} scale={1.015}>
+                  <div className="card-3d p-4 flex items-center gap-3.5">
+                    <span className="w-10 h-10 rounded-control bg-accent-soft border border-accent/25 text-accent inline-flex items-center justify-center flex-shrink-0">
+                      <FaPhone className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-xs text-ink-muted">Contact number</p>
+                      <a
+                        href="tel:+916302471838"
+                        className="text-sm font-semibold text-ink hover:text-accent focus-ring rounded-tag tabular-nums transition-colors duration-150"
+                      >
+                        +91 6302471838
+                      </a>
+                    </div>
+                  </div>
+                </Tilt3DCard>
+              </Reveal3D>
+
+              <Reveal3D direction="right" delay={0.15}>
+                <Tilt3DCard maxTilt={6} glareOpacity={0.14} scale={1.015}>
+                  <div className="card-3d p-4 flex items-center gap-3.5">
+                    <span className="w-10 h-10 rounded-control bg-accent-soft border border-accent/25 text-accent inline-flex items-center justify-center flex-shrink-0">
+                      <FaLocationDot className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-xs text-ink-muted">Location</p>
+                      <p className="text-sm font-semibold text-ink">
+                        Eluru, Andhra Pradesh, India
+                      </p>
+                    </div>
+                  </div>
+                </Tilt3DCard>
+              </Reveal3D>
             </div>
 
-            {/* Detail Blocks */}
-            <div className="space-y-4 my-6">
-              
-              {/* Email */}
-              <motion.div 
-                whileHover={{ scale: 1.015, x: 4, transition: { type: 'spring', stiffness: 400, damping: 15 } }}
-                className="glass-card p-4 flex items-center gap-4 hover:border-primary-505/30 transition-all duration-300 cursor-pointer select-none"
-              >
-                <div className="w-9 h-9 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/40 dark:border-zinc-800/40 flex items-center justify-center text-primary-505 dark:text-primary-300 flex-shrink-0">
-                  <Mail className="h-4.5 w-4.5" />
-                </div>
-                <div>
-                  <span className="font-mono text-[8px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Email Address</span>
-                  <a href="mailto:jagadeeshveeranki30@gmail.com" className="block text-sm font-semibold text-zinc-900 dark:text-zinc-200 hover:text-primary-505 transition-colors mt-0.5">
-                    jagadeeshveeranki30@gmail.com
-                  </a>
-                </div>
-              </motion.div>
-
-              {/* Phone */}
-              <motion.div 
-                whileHover={{ scale: 1.015, x: 4, transition: { type: 'spring', stiffness: 400, damping: 15 } }}
-                className="glass-card p-4 flex items-center gap-4 hover:border-primary-505/30 transition-all duration-300 cursor-pointer select-none"
-              >
-                <div className="w-9 h-9 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/40 dark:border-zinc-800/40 flex items-center justify-center text-primary-505 dark:text-primary-300 flex-shrink-0">
-                  <Phone className="h-4.5 w-4.5" />
-                </div>
-                <div>
-                  <span className="font-mono text-[8px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Contact Number</span>
-                  <a href="tel:+916302471838" className="block text-sm font-semibold text-zinc-900 dark:text-zinc-200 hover:text-primary-505 transition-colors mt-0.5">
-                    +91 6302471838
-                  </a>
-                </div>
-              </motion.div>
-
-              {/* Location */}
-              <motion.div 
-                whileHover={{ scale: 1.015, x: 4, transition: { type: 'spring', stiffness: 400, damping: 15 } }}
-                className="glass-card p-4 flex items-center gap-4 hover:border-primary-505/30 transition-all duration-300 cursor-pointer select-none"
-              >
-                <div className="w-9 h-9 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/40 dark:border-zinc-800/40 flex items-center justify-center text-primary-505 dark:text-primary-300 flex-shrink-0">
-                  <MapPin className="h-4.5 w-4.5" />
-                </div>
-                <div>
-                  <span className="font-mono text-[8px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Office Locality</span>
-                  <span className="block text-sm font-semibold text-zinc-850 dark:text-zinc-200 mt-0.5">
-                    Eluru, Andhra Pradesh, India
-                  </span>
-                </div>
-              </motion.div>
-
-            </div>
-
-            {/* Quick Profiles links */}
-            <div className="flex gap-4">
-              <LiquidButton
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 pt-1">
+              <a
                 href="https://github.com/jagadeeshveeranki36"
-                className="flex-1 btn-secondary py-2.5 text-xs font-bold"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary flex-1 min-w-[120px] px-4 h-10 text-sm"
               >
-                <Github className="h-4 w-4 mr-2" />
+                <FaGithub className="w-4 h-4" aria-hidden="true" />
                 GitHub
-              </LiquidButton>
-              <LiquidButton
+              </a>
+              <a
                 href="https://www.linkedin.com/in/jagadeesh-veeranki-94a5b2300/"
-                className="flex-1 btn-secondary py-2.5 text-xs font-bold"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary flex-1 min-w-[120px] px-4 h-10 text-sm"
               >
-                <Linkedin className="h-4 w-4 mr-2" />
+                <FaLinkedinIn className="w-4 h-4" aria-hidden="true" />
                 LinkedIn
-              </LiquidButton>
+              </a>
             </div>
           </div>
-
-          {/* Right Column: Form Panel */}
-          <div className="lg:col-span-7 z-10">
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-100px' }}
-              transition={{ duration: 0.6 }}
-              className="glass-card p-6 md:p-8 h-full flex flex-col justify-between border border-zinc-200/40 dark:border-zinc-850"
-            >
-              <form onSubmit={handleSubmit} className="space-y-6">
-                
-                {/* Name */}
-                <motion.div
-                  animate={invalidFields.includes('name') ? 'shake' : ''}
-                  variants={shakeVariants}
-                >
-                  <label htmlFor="name" className="block text-[8.5px] font-mono font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">
-                    Your Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="Enter your name"
-                    className={`w-full px-4 py-3 rounded-lg border bg-white/40 dark:bg-zinc-950/40 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary-505/10 focus:border-primary-505 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-900 dark:text-white placeholder-zinc-450 dark:placeholder-zinc-650 transition-all duration-350 text-sm ${
-                      invalidFields.includes('name') ? 'border-red-500/60 ring-2 ring-red-500/10' : 'border-zinc-250 dark:border-zinc-800'
-                    }`}
-                  />
-                </motion.div>
-
-                {/* Email */}
-                <motion.div
-                  animate={invalidFields.includes('email') ? 'shake' : ''}
-                  variants={shakeVariants}
-                >
-                  <label htmlFor="email" className="block text-[8.5px] font-mono font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="Enter your email"
-                    className={`w-full px-4 py-3 rounded-lg border bg-white/40 dark:bg-zinc-950/40 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary-505/10 focus:border-primary-505 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-900 dark:text-white placeholder-zinc-450 dark:placeholder-zinc-655 transition-all duration-350 text-sm ${
-                      invalidFields.includes('email') ? 'border-red-500/60 ring-2 ring-red-500/10' : 'border-zinc-250 dark:border-zinc-800'
-                    }`}
-                  />
-                </motion.div>
-
-                {/* Subject / Title */}
-                <motion.div
-                  animate={invalidFields.includes('title') ? 'shake' : ''}
-                  variants={shakeVariants}
-                >
-                  <label htmlFor="title" className="block text-[8.5px] font-mono font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">
-                    Subject
-                  </label>
-                  <input
-                    type="text"
-                    id="title"
-                    name="title"
-                    value={formData.title}
-                    onChange={handleChange}
-                    placeholder="Subject of message"
-                    className={`w-full px-4 py-3 rounded-lg border bg-white/40 dark:bg-zinc-950/40 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary-505/10 focus:border-primary-505 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-900 dark:text-white placeholder-zinc-450 dark:placeholder-zinc-655 transition-all duration-350 text-sm ${
-                      invalidFields.includes('title') ? 'border-red-500/60 ring-2 ring-red-500/10' : 'border-zinc-250 dark:border-zinc-800'
-                    }`}
-                  />
-                </motion.div>
-
-                {/* Message */}
-                <motion.div
-                  animate={invalidFields.includes('message') ? 'shake' : ''}
-                  variants={shakeVariants}
-                >
-                  <label htmlFor="message" className="block text-[8.5px] font-mono font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows="4"
-                    value={formData.message}
-                    onChange={handleChange}
-                    placeholder="Type your message here..."
-                    className={`w-full px-4 py-3 rounded-lg border bg-white/40 dark:bg-zinc-950/40 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary-505/10 focus:border-primary-505 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-900 dark:text-white placeholder-zinc-450 dark:placeholder-zinc-655 transition-all duration-350 text-sm resize-none ${
-                      invalidFields.includes('message') ? 'border-red-500/60 ring-2 ring-red-500/10' : 'border-zinc-250 dark:border-zinc-800'
-                    }`}
-                  />
-                </motion.div>
-
-                {/* Toast alerts using spring motion curves */}
-                <AnimatePresence mode="wait">
-                  {status === 'error' && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                      className="p-3.5 bg-red-500/10 dark:bg-red-500/5 border border-red-500/20 text-red-500 rounded-lg text-xs flex items-center gap-2"
-                    >
-                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                      <span>{errorMessage}</span>
-                    </motion.div>
-                  )}
-                  {status === 'success' && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                      className="p-3.5 bg-emerald-500/10 dark:bg-emerald-500/5 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-lg text-xs flex items-center gap-2"
-                    >
-                      <CheckCircle className="h-4 w-4 flex-shrink-0" />
-                      <span>Success! Your email was sent successfully.</span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                {/* Submit Action */}
-                <LiquidButton
-                  type="submit"
-                  disabled={status === 'sending'}
-                  className="w-full btn-primary font-bold text-sm"
-                >
-                  {status === 'sending' ? (
-                    <>
-                      <Loader className="h-4 w-4 mr-2 animate-spin" />
-                      Sending Message...
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-4 w-4 mr-2" />
-                      Send Message
-                    </>
-                  )}
-                </LiquidButton>
-
-              </form>
-            </motion.div>
-          </div>
-
         </div>
-
       </div>
     </section>
   );

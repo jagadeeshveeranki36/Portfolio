@@ -1,89 +1,81 @@
-# Jagadeesh Veeranki - Developer Portfolio
+# Jagadeesh Veeranki — Developer Portfolio
 
-A unique, professional, and animated personal portfolio website built for **Jagadeesh Veeranki**, pursuing Master of Computer Applications (MCA) and specializing in Java Full Stack Web Development. 
+Personal portfolio website for **Jagadeesh Veeranki**, MCA student specializing in Java Full Stack Web Development.
 
-🌐 **Live Demo:** [https://jagadeeshveeranki36.github.io/Portfolio/](https://jagadeeshveeranki36.github.io/Portfolio/)
+**Live Demo:** [https://jagadeeshveeranki36.github.io/Portfolio/](https://jagadeeshveeranki36.github.io/Portfolio/)
 
-Designed with modern typography, glassmorphism cards, fluid animated transitions, and interactive features including a mouse-reactive particle background and celebration confetti.
-
----
-
-## 🚀 Tech Stack
-
-* **Core Framework**: React 19 + Vite
-* **Styling**: Tailwind CSS
-* **Animations**: Framer Motion (staggered scroll reveals, hover effects, modal transitions)
-* **Router**: React Router (`HashRouter` to prevent 404s on GitHub Pages reload)
-* **Icons**: Lucide React
-* **Interactions**: Canvas Confetti
+Built with an obsidian-graphite and emerald palette (light & dark themes), live Three.js WebGL 3D geometry, GSAP ScrollTrigger reveals, Lenis smooth scroll, Framer Motion interactions, official technology brand logos (`react-icons`), and a custom chamfered `JV` architectural monogram.
 
 ---
 
-## 🛠️ Getting Started
+## Tech Stack
 
-### Prerequisites
+- **Core Framework:** React 19 + Vite
+- **Styling:** Tailwind CSS
+- **3D & Motion:** Three.js (WebGL), GSAP + ScrollTrigger, Lenis (smooth scroll), Framer Motion
+- **Logos & Icons:** `react-icons` (Simple Icons & Font Awesome 6), Lucide React, custom SVG brand seals
+- **Contact Form:** EmailJS (`@emailjs/browser`)
 
-Ensure you have [Node.js](https://nodejs.org/) installed (v18.x or higher recommended).
+---
 
-### Installation
+## Getting Started
 
-1. Clone or download this project.
-2. Open your terminal in the project directory.
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-### Local Development
-
-Start the Vite development server:
 ```bash
+npm install
 npm run dev
 ```
-Open your browser and navigate to `http://localhost:5173` (or the URL shown in your console).
+
+Open `http://localhost:5173/Portfolio/`.
+
+### Environment Variables (Optional)
+
+Copy `.env.example` to `.env` to override EmailJS credentials:
+
+```env
+VITE_EMAILJS_SERVICE_ID=your_service_id
+VITE_EMAILJS_TEMPLATE_ID=your_template_id
+VITE_EMAILJS_PUBLIC_KEY=your_public_key
+```
 
 ---
 
-## 🔧 Personalization Guidelines
-
-To make the portfolio fully your own, update these items:
-
-1. **Vite Base Path**: Update the `base` path in `vite.config.js` to match your GitHub repository name. (See [DEPLOY.md](file:///d:/Jagadeesh-Portfolio/DEPLOY.md) for details).
-2. **Social Media Profiles**: Open `src/components/Footer.jsx` and `src/sections/Contact.jsx` to replace `https://github.com` and `https://linkedin.com` placeholders with your actual profile links.
-3. **Resume File**: Place your actual resume PDF in the `public/` directory and rename it to `resume.pdf` (overwriting the placeholder).
-4. **Profile Picture**: If you'd like to use a photo instead of your initials:
-   * Drop your image file in `public/` (e.g. `avatar.jpg`).
-   * In `src/sections/Hero.jsx`, search for `avatar.jpg` and uncomment the `<img>` tag block.
-
----
-
-## 📦 Deployment
-
-Deploying is automated using the `gh-pages` package:
+## Build & Deployment
 
 ```bash
+npm run lint
+npm run build
 npm run deploy
 ```
 
-For a detailed step-by-step deploy workflow, read [DEPLOY.md](file:///d:/Jagadeesh-Portfolio/DEPLOY.md).
+GitHub Pages deploys automatically on pushes to `main` via `.github/workflows/deploy.yml`.
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
+public/
+├── favicon.svg              # Chamfered JV monogram favicon
+├── profile.jpg              # Portrait photo
+└── resume.pdf               # Downloadable resume
 src/
-├── assets/         # Project images and assets
-├── components/     # Reusable layout and interactive components
+├── components/
 │   ├── BackToTop.jsx
-│   ├── CustomCursor.jsx
+│   ├── CertSeal.jsx         # Certification provider seals (IBM, OTP, etc.)
 │   ├── Footer.jsx
+│   ├── Logo.jsx             # Custom JV architectural monogram
 │   ├── Navbar.jsx
+│   ├── Portrait3D.jsx       # Circular orbital 3D portrait stage
+│   ├── Reveal3D.jsx         # GSAP ScrollTrigger 3D reveal wrapper
 │   ├── ScrollProgress.jsx
-│   └── ThemeToggle.jsx
-├── hooks/          # Custom hooks
-│   └── useTheme.js # Handles light/dark theme switching and persistence
-├── sections/       # Distinct sections of the single-page website
+│   ├── SocialSidebar.jsx
+│   ├── TechLogo.jsx         # Official tech brand icon mapper (react-icons)
+│   ├── ThemeToggle.jsx
+│   ├── ThreeScene3D.jsx     # Live Three.js WebGL geometric sculpture
+│   └── Tilt3DCard.jsx       # Interactive 3D tilt & specular glare card
+├── hooks/
+│   └── useTheme.js
+├── sections/
 │   ├── About.jsx
 │   ├── Certifications.jsx
 │   ├── Contact.jsx
@@ -91,7 +83,7 @@ src/
 │   ├── Hero.jsx
 │   ├── Projects.jsx
 │   └── Skills.jsx
-├── App.jsx         # App assembly & background radial glows
-├── index.css       # Tailwind entry point & design system utilities
-└── main.jsx        # Main React entry point wrapping HashRouter
+├── App.jsx                  # Lenis smooth scroll + GSAP ticker + MotionConfig
+├── index.css
+└── main.jsx
 ```
